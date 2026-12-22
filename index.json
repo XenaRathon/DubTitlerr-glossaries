@@ -1,0 +1,246 @@
+{
+  "schema": 1,
+  "generated": "2026-12-22",
+  "entries": [
+    {
+      "id": "tvdb:76885",
+      "slug": "cowboy-bebop-1998",
+      "title": "Cowboy Bebop",
+      "year": 1998,
+      "tvdb": 76885,
+      "file": "Cowboy Bebop (1998) {tvdb-76885}.json",
+      "sha256": "a5859c42101b3a7459a75fc2f152082d7b28deb2ec71c182f4056db2d78d9d07",
+      "scope": {
+        "kind": "show"
+      },
+      "aliases": [
+        "Cowboy Bebop (1998) {tvdb-76885}"
+      ],
+      "updated": "2026-12-22"
+    },
+    {
+      "id": "tvdb:384541",
+      "slug": "cyberpunk-edgerunners-2022",
+      "title": "Cyberpunk Edgerunners",
+      "year": 2022,
+      "tvdb": 384541,
+      "file": "Cyberpunk Edgerunners (2022) {tvdb-384541}.json",
+      "sha256": "382cbf82801ddb6522ee3703f9bf242f175b2fe5bf2488b2cbf87d967ab515fd",
+      "scope": {
+        "kind": "show"
+      },
+      "aliases": [
+        "Cyberpunk Edgerunners (2022) {tvdb-384541}"
+      ],
+      "updated": "2026-12-22"
+    },
+    {
+      "id": "tvdb:80042",
+      "slug": "darker-than-black-2007",
+      "title": "Darker Than Black",
+      "year": 2007,
+      "tvdb": 80042,
+      "file": "Darker Than Black (2007) {tvdb-80042}.json",
+      "sha256": "d0f2c7d7d2b67ee5d852db83264e61a67730f09ba1d92b1efa93df318e7959a7",
+      "scope": {
+        "kind": "show"
+      },
+      "aliases": [
+        "Darker Than Black (2007) {tvdb-80042}"
+      ],
+      "updated": "2026-12-22"
+    },
+    {
+      "id": "tvdb:423257",
+      "slug": "delicious-in-dungeon-2024",
+      "title": "Delicious in Dungeon",
+      "year": 2024,
+      "tvdb": 423257,
+      "file": "Delicious in Dungeon (2024) {tvdb-423257}.json",
+      "sha256": "4600fe8dad23e06846a0c207926183f4964032eb578c6481b29a3352a73da0e9",
+      "scope": {
+        "kind": "show"
+      },
+      "aliases": [
+        "Delicious in Dungeon (2024) {tvdb-423257}"
+      ],
+      "updated": "2026-12-22"
+    },
+    {
+      "id": "tvdb:355480",
+      "slug": "fire-force-2019",
+      "title": "Fire Force",
+      "year": 2019,
+      "tvdb": 355480,
+      "file": "Fire Force (2019) {tvdb-355480}.json",
+      "sha256": "aa2b29fd60e3b67ee0eb6915e9bae30f37661b1b911e832cf60e8d5777459a10",
+      "scope": {
+        "kind": "show"
+      },
+      "aliases": [
+        "Fire Force (2019) {tvdb-355480}"
+      ],
+      "updated": "2026-12-22"
+    },
+    {
+      "id": "tvdb:424536",
+      "slug": "frieren-beyond-journeys-end-2023",
+      "title": "Frieren Beyond Journey's End",
+      "year": 2023,
+      "tvdb": 424536,
+      "file": "Frieren Beyond Journey's End (2023) {tvdb-424536}.json",
+      "sha256": "be3b279128d71573a3326b9f1cf48c10973c72bcd3f429a2744412b422acf31a",
+      "scope": {
+        "kind": "show"
+      },
+      "aliases": [
+        "Frieren Beyond Journey's End (2023) {tvdb-424536}"
+      ],
+      "updated": "2026-12-22"
+    },
+    {
+      "id": "tvdb:377543",
+      "slug": "jujutsu-kaisen-2020",
+      "title": "JUJUTSU KAISEN",
+      "year": 2020,
+      "tvdb": 377543,
+      "file": "JUJUTSU KAISEN (2020) {tvdb-377543}.json",
+      "sha256": "2f672384831824915f25142d07e90813531fed4640adb5345e38683cdf2bd145",
+      "scope": {
+        "kind": "show"
+      },
+      "aliases": [
+        "JUJUTSU KAISEN (2020) {tvdb-377543}"
+      ],
+      "updated": "2026-12-22"
+    },
+    {
+      "id": "tvdb:458058",
+      "slug": "my-hero-academia-vigilantes-2025",
+      "title": "My Hero Academia Vigilantes",
+      "year": 2025,
+      "tvdb": 458058,
+      "file": "My Hero Academia Vigilantes (2025) {tvdb-458058}.json",
+      "sha256": "0b61057196418ec07ca6690fc2815cb01befad81af4ec556fecbd649adeaeae8",
+      "scope": {
+        "kind": "show"
+      },
+      "aliases": [
+        "My Hero Academia Vigilantes (2025) {tvdb-458058}"
+      ],
+      "updated": "2026-12-22"
+    },
+    {
+      "id": "tvdb:305074",
+      "slug": "my-hero-academia",
+      "title": "My Hero Academia",
+      "year": null,
+      "tvdb": 305074,
+      "file": "My Hero Academia {tvdb-305074}.json",
+      "sha256": "46ba7bd4c4db845e95dd6c357a86a6f4e67a0529273d59cbb98f141b96800de5",
+      "scope": {
+        "kind": "show"
+      },
+      "aliases": [
+        "My Hero Academia {tvdb-305074}"
+      ],
+      "updated": "2026-12-22"
+    },
+    {
+      "id": "repo:one-pace",
+      "slug": "one-pace",
+      "title": "One Pace",
+      "year": null,
+      "tvdb": null,
+      "file": "One Pace.json",
+      "sha256": "5c190afa93194fcd48d253e6d92ad925e1889a3a77c7fa42998a8e69647a5f22",
+      "scope": {
+        "kind": "show"
+      },
+      "aliases": [
+        "One Pace"
+      ],
+      "updated": "2026-12-22"
+    },
+    {
+      "id": "tvdb:423121",
+      "slug": "reborn-as-a-vending-machine-i-now-wander-the-dungeon-2023",
+      "title": "Reborn as a Vending Machine, I Now Wander the Dungeon",
+      "year": 2023,
+      "tvdb": 423121,
+      "file": "Reborn as a Vending Machine, I Now Wander the Dungeon (2023) {tvdb-423121}.json",
+      "sha256": "09352dbfaf92e688ee96ef47c52f02f83c8a79b5b22f6585817cb7e66750d61c",
+      "scope": {
+        "kind": "show"
+      },
+      "aliases": [
+        "Reborn as a Vending Machine, I Now Wander the Dungeon (2023) {tvdb-423121}"
+      ],
+      "updated": "2026-12-22"
+    },
+    {
+      "id": "tvdb:78814",
+      "slug": "serial-experiments-lain-1998",
+      "title": "Serial Experiments Lain",
+      "year": 1998,
+      "tvdb": 78814,
+      "file": "Serial Experiments Lain (1998) {tvdb-78814}.json",
+      "sha256": "64323b579af4bc6eeb6aeb2f0d086c68e4a2421f1dced59b0ab6f15314b62c28",
+      "scope": {
+        "kind": "show"
+      },
+      "aliases": [
+        "Serial Experiments Lain (1998) {tvdb-78814}"
+      ],
+      "updated": "2026-12-22"
+    },
+    {
+      "id": "tvdb:405920",
+      "slug": "spy-x-family-2022",
+      "title": "SPY x FAMILY",
+      "year": 2022,
+      "tvdb": 405920,
+      "file": "SPY x FAMILY (2022) {tvdb-405920}.json",
+      "sha256": "561ba6d7bf434ef526b50a1c3f0b3f4673312c86f26ad647a75ec1a327ad857f",
+      "scope": {
+        "kind": "show"
+      },
+      "aliases": [
+        "SPY x FAMILY (2022) {tvdb-405920}"
+      ],
+      "updated": "2026-12-22"
+    },
+    {
+      "id": "tvdb:77680",
+      "slug": "trigun-1998",
+      "title": "Trigun",
+      "year": 1998,
+      "tvdb": 77680,
+      "file": "Trigun (1998) {tvdb-77680}.json",
+      "sha256": "8490427fff21878bcfa1ef7b327c73545f939f33dcc9c0920eaa54ee7a91117a",
+      "scope": {
+        "kind": "show"
+      },
+      "aliases": [
+        "Trigun (1998) {tvdb-77680}"
+      ],
+      "updated": "2026-12-22"
+    },
+    {
+      "id": "tvdb:421378",
+      "slug": "trigun-stampede-2023",
+      "title": "TRIGUN STAMPEDE",
+      "year": 2023,
+      "tvdb": 421378,
+      "file": "TRIGUN STAMPEDE (2023) {tvdb-421378}.json",
+      "sha256": "732bc41c025d41d9110b55f8679beeebfac4ecbde8ad288db35842c9b98e226c",
+      "scope": {
+        "kind": "show"
+      },
+      "aliases": [
+        "TRIGUN STAMPEDE (2023) {tvdb-421378}"
+      ],
+      "updated": "2026-12-22"
+    }
+  ]
+}
