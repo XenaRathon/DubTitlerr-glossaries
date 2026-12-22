@@ -86,6 +86,15 @@ def _read_existing(index_path: Path) -> dict[str, dict]:
     return by_file
 
 
+def _is_canonical_date(value) -> bool:
+    if not isinstance(value, str):
+        return False
+    try:
+        return datetime.date.fromisoformat(value).isoformat() == value
+    except ValueError:
+        return False
+
+
 def build_index(root: Path, today: str | None = None) -> dict:
     """Build the deterministic schema-1 index document for ``root``.
 
@@ -94,29 +103,72 @@ def build_index(root: Path, today: str | None = None) -> dict:
     index current on later days without depending on file mtimes.
     """
     root = Path(root)
+    if root.is_symlink():
+        raise ValueError(f"{root}: symlink is not allowed")
     date = today or _today()
+    all_paths = list(root.iterdir())
+    symlinks = sorted(path.name for path in all_paths if path.is_symlink())
+    if symlinks:
+        raise ValueError(
+            f"symlink is not allowed in glossary root: {', '.join(symlinks)}"
+        )
     existing = _read_existing(root / INDEX_NAME)
-    entries = []
     files = sorted(
         (
             path
-            for path in root.iterdir()
+            for path in all_paths
             if path.is_file()
             and path.name.endswith(".json")
             and path.name != INDEX_NAME
         ),
-        key=lambda path: path.name.casefold(),
+        key=lambda path: (path.name.casefold(), path.name),
     )
+    problems: list[str] = []
+    seen_filenames: dict[str, str] = {}
+    seen_ids: dict[str, str] = {}
+    seen_slugs: dict[str, str] = {}
+    parsed: list[tuple[Path, dict]] = []
     for path in files:
+        folded = path.name.casefold()
+        if folded in seen_filenames:
+            problems.append(
+                f"duplicate case-folded filename {path.name!r} "
+                f"(conflicts with {seen_filenames[folded]!r})"
+            )
+        else:
+            seen_filenames[folded] = path.name
+        try:
+            meta = parse_filename(path.name)
+        except ValueError as exc:
+            problems.append(f"{path.name!r}: {exc}")
+            continue
+        show_id = meta["id"]
+        if show_id in seen_ids:
+            problems.append(
+                f"duplicate id {show_id!r}: {path.name!r} conflicts with {seen_ids[show_id]!r}"
+            )
+        else:
+            seen_ids[show_id] = path.name
+        slug = meta["slug"]
+        if slug in seen_slugs:
+            problems.append(
+                f"duplicate slug {slug!r}: {path.name!r} conflicts with {seen_slugs[slug]!r}"
+            )
+        else:
+            seen_slugs[slug] = path.name
+        parsed.append((path, meta))
+    if problems:
+        raise ValueError("; ".join(problems))
+
+    entries = []
+    for path, meta in parsed:
         raw = path.read_bytes()
-        meta = parse_filename(path.name)
         digest = hashlib.sha256(raw).hexdigest()
         previous = existing.get(path.name)
         if (
             isinstance(previous, dict)
             and previous.get("sha256") == digest
-            and isinstance(previous.get("updated"), str)
-            and re.fullmatch(r"\d{4}-\d{2}-\d{2}", previous["updated"])
+            and _is_canonical_date(previous.get("updated"))
         ):
             updated = previous["updated"]
         else:
@@ -166,7 +218,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     root = args.root
     index_path = root / INDEX_NAME
-    expected = render_index(build_index(root))
+    try:
+        expected = render_index(build_index(root))
+    except (OSError, ValueError) as exc:
+        label = "index check" if args.check else "index build"
+        print(f"{label}: {exc}", file=sys.stderr)
+        return 1
     if args.check:
         try:
             actual = index_path.read_text(encoding="utf-8")

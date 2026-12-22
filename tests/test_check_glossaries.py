@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -246,6 +247,15 @@ def test_duplicate_case_variant_fix_keys_rejected(tmp_path):
         "https://-bad.example.com/api.php",
         "https://bad_host.example.com/api.php",
         "https:///api.php",
+        "https://example.com../api.php",
+        "https://example.com./api.php",
+        "https://foo.home.arpa/api.php",
+        "https://foo.localdomain/api.php",
+        "https://foo.123/api.php",
+        "https://foo.test/api.php",
+        "https://foo.example/api.php",
+        "https://test.fandom.com:0443/api.php",
+        "https://test.fandom.com:/api.php",
     ],
 )
 def test_unsafe_wiki_urls_rejected(tmp_path, url):
@@ -456,3 +466,167 @@ def test_committed_index_is_current():
         check=False,
     )
     assert rc.returncode == 0, rc.stderr
+
+
+# --- Round 2 review fixes -------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        '{"show":"X","wiki":"http://127.0.0.1/api.php","wiki":"https://ok.fandom.com/api.php"}',
+        '{"show":"X","hard_fixes":{"a":"A","a":"B"}}',
+        '{"show":"X","acquired":{"k":{"a":"A","a":"B"}}}',
+    ],
+    ids=["top-level", "hard-fixes", "nested"],
+)
+def test_duplicate_json_keys_rejected(tmp_path, raw):
+    path = tmp_path / "Dup.json"
+    path.write_text(raw, encoding="utf-8")
+    errors = check.check_file(path)
+    assert any("duplicate" in e.lower() or "json" in e.lower() for e in errors), errors
+
+
+def test_deeply_nested_json_rejected_without_crashing(tmp_path):
+    depth = 1200
+    raw = '{"show":"X","acquired":' + '{"a":' * depth + "{}" + "}" * depth + "}"
+    path = tmp_path / "Deep.json"
+    path.write_text(raw, encoding="utf-8")
+    errors = check.check_file(path)
+    assert any(
+        "json" in e.lower() or "nest" in e.lower() or "deep" in e.lower()
+        for e in errors
+    ), errors
+
+
+def test_json_nesting_beyond_limit_rejected(tmp_path):
+    value = {}
+    node = value
+    for _ in range(20):
+        node["n"] = {}
+        node = node["n"]
+    path = write_doc(tmp_path, valid_doc(acquired={"a": value}))
+    errors = check.check_file(path)
+    assert any("nest" in e.lower() or "deep" in e.lower() for e in errors), errors
+
+
+def test_symlinks_rejected_by_check_and_index(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    external = tmp_path / "outside.json"
+    external.write_text(json.dumps(valid_doc(show="Outside")), encoding="utf-8")
+    outside_dir = tmp_path / "outside_dir"
+    outside_dir.mkdir()
+    (repo / "Linked.json").symlink_to(external)
+    (repo / "Broken.json").symlink_to(tmp_path / "missing.json")
+    (repo / "Broken.acquire-cache.json").symlink_to(tmp_path / "missing-sidecar.json")
+    (repo / "LinkedDir").symlink_to(outside_dir, target_is_directory=True)
+
+    errors = check.check_repository(repo)
+    assert len([e for e in errors if "symlink" in e.lower()]) >= 4, errors
+    assert any("symlink" in e.lower() for e in check.check_file(repo / "Linked.json"))
+    with pytest.raises(ValueError, match="symlink"):
+        build.build_index(repo, today="2026-12-22")
+
+
+@pytest.mark.parametrize(
+    "names",
+    [
+        ("Show A {tvdb-123}.json", "Show B {tvdb-123}.json"),
+        ("Show {tvdb-001}.json", "Show {tvdb-1}.json"),
+        ("Foo Bar.json", "Foo-Bar.json"),
+        ("Show.json", "show.json"),
+    ],
+    ids=[
+        "duplicate-tvdb-id",
+        "tvdb-leading-zero",
+        "duplicate-slug",
+        "casefold-filename",
+    ],
+)
+def test_duplicate_index_identity_rejected(tmp_path, names):
+    for name in names:
+        write_doc(tmp_path, valid_doc(show="Show"), name=name)
+    with pytest.raises(ValueError, match="duplicate"):
+        build.build_index(tmp_path, today="2026-12-22")
+    errors = check.check_repository(tmp_path)
+    assert any("duplicate" in e.lower() for e in errors), errors
+
+
+def test_oversized_raw_file_rejected(tmp_path):
+    path = tmp_path / "Huge.json"
+    path.write_text(
+        '{"show":"X","known":["' + "a" * (5 * 1024 * 1024) + '"]}', encoding="utf-8"
+    )
+    errors = check.check_file(path)
+    assert any(
+        "byte" in e.lower() or "large" in e.lower() or "mib" in e.lower()
+        for e in errors
+    ), errors
+
+
+@pytest.mark.parametrize("constant", ["NaN", "Infinity", "-Infinity"])
+def test_nonstandard_json_constants_rejected(tmp_path, constant):
+    path = tmp_path / "Constant.json"
+    path.write_text(
+        '{"show":"X","acquired":{"a":{"v":' + constant + "}}}", encoding="utf-8"
+    )
+    errors = check.check_file(path)
+    assert any(
+        "json" in e.lower() or "constant" in e.lower() or "nan" in e.lower()
+        for e in errors
+    ), errors
+
+
+@pytest.mark.parametrize(
+    "name", ["Show\u202ename.json", "Show\nname.json", ".Hidden.json", "-dash.json"]
+)
+def test_bad_glossary_filename_rejected(tmp_path, name):
+    write_doc(tmp_path, valid_doc(), name=name)
+    errors = check.check_repository(tmp_path)
+    assert any("filename" in e.lower() for e in errors), errors
+
+
+def test_json_file_in_subdirectory_rejected(tmp_path):
+    (tmp_path / "sub").mkdir()
+    (tmp_path / "sub" / "Evil.json").write_text(
+        json.dumps(valid_doc(wiki="http://127.0.0.1/api.php")), encoding="utf-8"
+    )
+    errors = check.check_repository(tmp_path)
+    assert any(
+        "root" in e.lower() or "subdirectory" in e.lower() or "sub/" in e
+        for e in errors
+    ), errors
+
+
+@pytest.mark.parametrize("bad_date", ["9999-99-99", "2026-02-30", "2026-13-01"])
+def test_invalid_previous_updated_date_not_preserved(tmp_path, bad_date):
+    path = tmp_path / "Example (2024) {tvdb-654}.json"
+    raw = json.dumps(valid_doc(show="Example"), ensure_ascii=False).encode("utf-8")
+    path.write_bytes(raw)
+    (tmp_path / "index.json").write_text(
+        json.dumps(
+            {
+                "schema": 1,
+                "entries": [
+                    {
+                        "file": path.name,
+                        "sha256": hashlib.sha256(raw).hexdigest(),
+                        "updated": bad_date,
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    doc = build.build_index(tmp_path, today="2026-12-22")
+    assert doc["entries"][0]["updated"] == "2026-12-22"
+    assert doc["generated"] == "2026-12-22"
+
+
+def test_ci_workflow_pins_actions_and_hardens_checkout():
+    workflow = (ROOT / "ci" / "glossary-check.yml").read_text(encoding="utf-8")
+    assert re.search(r"actions/checkout@[0-9a-f]{40}\b", workflow), workflow
+    assert re.search(r"actions/setup-python@[0-9a-f]{40}\b", workflow), workflow
+    assert "persist-credentials: false" in workflow
+    assert re.search(r"timeout-minutes:\s*5\b", workflow), workflow

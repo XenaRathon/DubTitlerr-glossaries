@@ -17,9 +17,11 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 MAX_SHAREABLE_BYTES = 64 * 1024
+MAX_FILE_BYTES = 2 * 1024 * 1024
 MAX_ENTRIES = 2000
 MAX_PROMPT = 512
 MAX_WIKI = 300
+MAX_NESTING_DEPTH = 16
 TERM_LIMITS = {"names": 80, "phrases": 120, "hard_fixes": 120}
 
 SHAREABLE_KEYS = (
@@ -80,6 +82,21 @@ SIDECAR_RE = re.compile(
 )
 IPV4_LEGACY_RE = re.compile(r"(0x[0-9a-f]*|[0-9]+)(\.(0x[0-9a-f]*|[0-9]+))*")
 HOST_LABEL_RE = re.compile(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\Z")
+TVDB_SUFFIX_RE = re.compile(r" \{tvdb-(\d+)\}$")
+YEAR_SUFFIX_RE = re.compile(r" \((19\d{2}|20\d{2})\)$")
+SLUG_SEPARATORS_RE = re.compile(r"[^a-z0-9]+")
+WIKI_BLOCKED_SUFFIXES = (
+    ".localhost",
+    ".local",
+    ".localdomain",
+    ".internal",
+    ".lan",
+    ".home",
+    ".arpa",
+    ".test",
+    ".example",
+    ".invalid",
+)
 
 
 def has_bad_text(value: str) -> bool:
@@ -89,6 +106,78 @@ def has_bad_text(value: str) -> bool:
 
 def is_sidecar(name: str) -> bool:
     return bool(SIDECAR_RE.search(name))
+
+
+def _reject_duplicate_keys(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key {key!r}")
+        obj[key] = value
+    return obj
+
+
+def _reject_constant(token: str):
+    raise ValueError(f"invalid JSON constant {token!r}")
+
+
+def _nesting_error(value) -> str | None:
+    stack = [(value, 1)]
+    while stack:
+        current, depth = stack.pop()
+        if depth > MAX_NESTING_DEPTH:
+            return f"JSON nesting is deeper than {MAX_NESTING_DEPTH} levels"
+        if isinstance(current, dict):
+            stack.extend((child, depth + 1) for child in current.values())
+        elif isinstance(current, list):
+            stack.extend((child, depth + 1) for child in current)
+    return None
+
+
+def _filename_error(name: str) -> str:
+    if name.startswith((".", "-")):
+        return "glossary filename must not start with '.' or '-'"
+    if has_bad_text(name):
+        return "glossary filename contains control or invisible characters"
+    return ""
+
+
+def _slugify(text: str) -> str:
+    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
+    text = text.lower().replace("'", "").replace("\u2019", "")
+    return SLUG_SEPARATORS_RE.sub("-", text).strip("-")
+
+
+def glossary_identity(filename: str) -> dict:
+    """Parse ``<Show> [(YYYY)] [{tvdb-N}].json`` like build_index.py does."""
+    if not filename.endswith(".json"):
+        raise ValueError(f"{filename!r} is not a .json file")
+    stem = filename[: -len(".json")]
+    tvdb = None
+    year = None
+    match = TVDB_SUFFIX_RE.search(stem)
+    if match:
+        tvdb = int(match.group(1))
+        stem = stem[: match.start()]
+    match = YEAR_SUFFIX_RE.search(stem)
+    if match:
+        year = int(match.group(1))
+        stem = stem[: match.start()]
+    title = stem.strip()
+    if not title:
+        raise ValueError(f"{filename!r} has no show title")
+    slug = _slugify(title)
+    if year is not None:
+        slug = f"{slug}-{year}" if slug else str(year)
+    if not slug:
+        raise ValueError(f"{filename!r} has no usable slug")
+    return {
+        "id": f"tvdb:{tvdb}" if tvdb is not None else f"repo:{slug}",
+        "slug": slug,
+        "title": title,
+        "year": year,
+        "tvdb": tvdb,
+    }
 
 
 def wiki_url_error(url: str) -> str:
@@ -111,30 +200,37 @@ def wiki_url_error(url: str) -> str:
         return "invalid port"
     if port not in (None, 443):
         return "must not use a port other than 443"
-    host = parts.hostname or ""
-    if not host:
+    if not parts.netloc.startswith("[") and ":" in parts.netloc:
+        _, port_text = parts.netloc.rsplit(":", 1)
+        if port_text == "":
+            return "invalid port"
+        if len(port_text) > 1 and port_text.startswith("0"):
+            return "invalid port"
+    raw_host = parts.hostname or ""
+    if not raw_host:
         return "missing host name"
     if parts.netloc.startswith("["):
         return "IP-literal host is not allowed"
     try:
-        ipaddress.ip_address(host)
+        ipaddress.ip_address(raw_host)
     except ValueError:
         pass
     else:
         return "IP-literal host is not allowed"
-    host = host.rstrip(".").lower()
+    if raw_host.endswith("."):
+        return "must not end with a dot"
+    host = raw_host.lower()
     if IPV4_LEGACY_RE.fullmatch(host):
         return "IP-literal host is not allowed"
     if not host or "." not in host or len(host) > 253:
         return "must be a public host name"
-    if host == "localhost" or host.endswith(
-        (".localhost", ".local", ".internal", ".lan", ".home", ".invalid")
-    ):
+    if host == "localhost" or host.endswith(WIKI_BLOCKED_SUFFIXES):
         return "must be a public host name"
     for label in host.split("."):
         if not label or len(label) > 63 or not HOST_LABEL_RE.fullmatch(label):
             return "must be a public host name"
-    if len(host.rsplit(".", 1)[1]) < 2:
+    tld = host.rsplit(".", 1)[1]
+    if len(tld) < 2 or tld.isdigit():
         return "must be a public host name"
     return ""
 
@@ -179,19 +275,22 @@ def _check_string_list(
         _check_string(item, f"{label}[{index}]", errors, limit=limit)
 
 
-def _scan_free_strings(value, label: str, errors: list[str]) -> None:
+def _scan_free_strings(value, label: str, errors: list[str], *, depth: int = 1) -> None:
     """Recursively check string keys/values for control/invisible characters in machine bookkeeping."""
+    if depth > MAX_NESTING_DEPTH:
+        errors.append(f"{label}: nested deeper than {MAX_NESTING_DEPTH} levels")
+        return
     if isinstance(value, str):
         if has_bad_text(value):
             errors.append(f"{label}: contains control or invisible characters")
     elif isinstance(value, list):
         for index, item in enumerate(value):
-            _scan_free_strings(item, f"{label}[{index}]", errors)
+            _scan_free_strings(item, f"{label}[{index}]", errors, depth=depth + 1)
     elif isinstance(value, dict):
         for key, item in value.items():
             if not isinstance(key, str) or has_bad_text(key):
                 errors.append(f"{label}: key contains control or invisible characters")
-            _scan_free_strings(item, f"{label}[{key!r}]", errors)
+            _scan_free_strings(item, f"{label}[{key!r}]", errors, depth=depth + 1)
 
 
 def _check_string_map(
@@ -274,6 +373,9 @@ def validate_document(doc) -> list[str]:
     if not isinstance(doc, dict):
         return ["glossary must be a JSON object"]
     errors: list[str] = []
+    depth_error = _nesting_error(doc)
+    if depth_error:
+        errors.append(depth_error)
     for key in doc:
         if not isinstance(key, str) or key not in KNOWN_KEYS:
             errors.append(f"unknown key {key!r}")
@@ -408,8 +510,24 @@ def validate_document(doc) -> list[str]:
 
 def check_file(path: Path) -> list[str]:
     """Validate one glossary file, returning prefixed error lines."""
+    if path.is_symlink():
+        return [f"{path.name}: symlink is not allowed"]
     if is_sidecar(path.name):
         return [f"{path.name}: sidecar file is not allowed"]
+    name_problem = _filename_error(path.name)
+    if name_problem:
+        return [f"{path.name!r}: {name_problem}"]
+    try:
+        size = path.stat().st_size
+    except OSError as exc:
+        return [f"{path.name}: unreadable glossary ({exc})"]
+    if size > MAX_FILE_BYTES:
+        return [
+            (
+                f"{path.name}: file is {size} bytes, over the "
+                f"{MAX_FILE_BYTES // (1024 * 1024)} MiB raw file cap ({MAX_FILE_BYTES} bytes)"
+            )
+        ]
     try:
         raw = path.read_text(encoding="utf-8")
     except OSError as exc:
@@ -417,10 +535,18 @@ def check_file(path: Path) -> list[str]:
     except UnicodeDecodeError:
         return [f"{path.name}: glossary is not valid UTF-8"]
     try:
-        doc = json.loads(raw)
-    except ValueError as exc:
+        doc = json.loads(
+            raw,
+            object_pairs_hook=_reject_duplicate_keys,
+            parse_constant=_reject_constant,
+        )
+    except (ValueError, RecursionError) as exc:
         return [f"{path.name}: invalid JSON ({exc})"]
-    return [f"{path.name}: {error}" for error in validate_document(doc)]
+    try:
+        errors = validate_document(doc)
+    except RecursionError:
+        return [f"{path.name}: JSON nesting is too deep"]
+    return [f"{path.name}: {error}" for error in errors]
 
 
 def glossary_files(root: Path) -> list[Path]:
@@ -432,26 +558,92 @@ def glossary_files(root: Path) -> list[Path]:
             path
             for path in root.iterdir()
             if path.is_file()
+            and not path.is_symlink()
             and path.name.endswith(".json")
             and path.name != "index.json"
             and not is_sidecar(path.name)
         ),
-        key=lambda path: path.name.casefold(),
+        key=lambda path: (path.name.casefold(), path.name),
     )
 
 
+def _tree_entries(root: Path) -> list[Path]:
+    entries: list[Path] = []
+    stack = [root]
+    while stack:
+        current = stack.pop()
+        try:
+            children = list(current.iterdir())
+        except OSError:
+            continue
+        for path in children:
+            if path.name == ".git":
+                continue
+            entries.append(path)
+            if path.is_dir() and not path.is_symlink():
+                stack.append(path)
+    entries.sort(
+        key=lambda path: (
+            path.relative_to(root).as_posix().casefold(),
+            path.relative_to(root).as_posix(),
+        )
+    )
+    return entries
+
+
 def check_repository(root: Path) -> list[str]:
-    """Validate every glossary and reject sidecar files in a repository root."""
+    """Validate every glossary and reject sidecar files, symlinks and stray JSON in a repository root."""
     root = Path(root)
     if not root.is_dir():
         return [f"{root}: not a directory"]
     errors: list[str] = []
-    for path in sorted(root.rglob("*"), key=lambda item: str(item).casefold()):
-        if ".git" in path.parts or not path.is_file():
+    if root.is_symlink():
+        errors.append(f"{root}: symlink is not allowed")
+    for path in _tree_entries(root):
+        rel = path.relative_to(root)
+        if path.is_symlink():
+            errors.append(f"{rel}: symlink is not allowed")
+            continue
+        if path.is_dir():
             continue
         if is_sidecar(path.name):
-            errors.append(f"{path.relative_to(root)}: sidecar file is not allowed")
+            errors.append(f"{rel}: sidecar file is not allowed")
+            continue
+        if path.name.endswith(".json") and len(rel.parts) > 1:
+            errors.append(
+                f"{rel}: glossary JSON files must live at the repository root"
+            )
+
+    seen_names: dict[str, str] = {}
+    seen_ids: dict[str, str] = {}
+    seen_slugs: dict[str, str] = {}
     for path in glossary_files(root):
+        folded = path.name.casefold()
+        if folded in seen_names:
+            errors.append(
+                f"{path.name}: duplicate case-folded filename (conflicts with {seen_names[folded]})"
+            )
+        else:
+            seen_names[folded] = path.name
+        try:
+            identity = glossary_identity(path.name)
+        except ValueError as exc:
+            errors.append(f"{path.name}: {exc}")
+        else:
+            show_id = identity["id"]
+            if show_id in seen_ids:
+                errors.append(
+                    f"{path.name}: duplicate id {show_id!r} (conflicts with {seen_ids[show_id]})"
+                )
+            else:
+                seen_ids[show_id] = path.name
+            slug = identity["slug"]
+            if slug in seen_slugs:
+                errors.append(
+                    f"{path.name}: duplicate slug {slug!r} (conflicts with {seen_slugs[slug]})"
+                )
+            else:
+                seen_slugs[slug] = path.name
         errors.extend(check_file(path))
     return errors
 
