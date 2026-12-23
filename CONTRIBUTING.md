@@ -29,8 +29,7 @@ new show is listed in `index.json`.
 
 ## Review
 
-Once the owner copies `ci/glossary-check.yml` to `.github/workflows/glossary-check.yml`,
-pushes and pull requests get a structural check: `scripts/check_glossaries.py` and
+Pushes and pull requests get a structural check: `scripts/check_glossaries.py` and
 `scripts/build_index.py --check`. It never queries a wiki; someone still reads every
 PR by hand for spelling and sources, which is also why there's no fixed turnaround
 time. A PR that names its source is much faster to review than one that doesn't.
