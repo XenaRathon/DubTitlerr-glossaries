@@ -1,7 +1,23 @@
 {
   "schema": 1,
-  "generated": "2026-12-22",
+  "generated": "2026-12-23",
   "entries": [
+    {
+      "id": "tvdb:473423",
+      "slug": "chainsmoker-cat-2026",
+      "title": "Chainsmoker Cat",
+      "year": 2026,
+      "tvdb": 473423,
+      "file": "Chainsmoker Cat (2026) {tvdb-473423}.json",
+      "sha256": "f784eb5fb81c8a74ebef4e97ead45803124c5a78bf228892319fafd189b01e5e",
+      "scope": {
+        "kind": "show"
+      },
+      "aliases": [
+        "Chainsmoker Cat (2026) {tvdb-473423}"
+      ],
+      "updated": "2026-12-23"
+    },
     {
       "id": "tvdb:76885",
       "slug": "cowboy-bebop-1998",
@@ -67,6 +83,22 @@
       "updated": "2026-12-22"
     },
     {
+      "id": "tvdb:72241",
+      "slug": "digimon-digital-monsters-1999",
+      "title": "Digimon Digital Monsters",
+      "year": 1999,
+      "tvdb": 72241,
+      "file": "Digimon Digital Monsters (1999) {tvdb-72241}.json",
+      "sha256": "3acfa04075ba5df66269f0b07d671c0227a94de0da8fb9da5c0261c3ae3351b5",
+      "scope": {
+        "kind": "show"
+      },
+      "aliases": [
+        "Digimon Digital Monsters (1999) {tvdb-72241}"
+      ],
+      "updated": "2026-12-23"
+    },
+    {
       "id": "tvdb:355480",
       "slug": "fire-force-2019",
       "title": "Fire Force",
@@ -115,6 +147,22 @@
       "updated": "2026-12-22"
     },
     {
+      "id": "tvdb:468734",
+      "slug": "marriagetoxin-2026",
+      "title": "MARRIAGETOXIN",
+      "year": 2026,
+      "tvdb": 468734,
+      "file": "MARRIAGETOXIN (2026) {tvdb-468734}.json",
+      "sha256": "b817251ca4a46a88cd1f37b2ff78d4cbc9da1e04314476f1ff3cae0c9f5c851c",
+      "scope": {
+        "kind": "show"
+      },
+      "aliases": [
+        "MARRIAGETOXIN (2026) {tvdb-468734}"
+      ],
+      "updated": "2026-12-23"
+    },
+    {
       "id": "tvdb:458058",
       "slug": "my-hero-academia-vigilantes-2025",
       "title": "My Hero Academia Vigilantes",
@@ -161,6 +209,22 @@
         "One Pace"
       ],
       "updated": "2026-12-22"
+    },
+    {
+      "id": "tvdb:81797",
+      "slug": "one-piece-1999",
+      "title": "One Piece",
+      "year": 1999,
+      "tvdb": 81797,
+      "file": "One Piece (1999) {tvdb-81797}.json",
+      "sha256": "b78dfb263b872532964a1ce803d262770a4ca70de2b5d3385c0155df78fa4401",
+      "scope": {
+        "kind": "show"
+      },
+      "aliases": [
+        "One Piece (1999) {tvdb-81797}"
+      ],
+      "updated": "2026-12-23"
     },
     {
       "id": "tvdb:423121",
@@ -241,6 +305,22 @@
         "TRIGUN STAMPEDE (2023) {tvdb-421378}"
       ],
       "updated": "2026-12-22"
+    },
+    {
+      "id": "tvdb:76894",
+      "slug": "yu-gi-oh-duel-monsters-2000",
+      "title": "Yu-Gi-Oh! Duel Monsters",
+      "year": 2000,
+      "tvdb": 76894,
+      "file": "Yu-Gi-Oh! Duel Monsters (2000) {tvdb-76894}.json",
+      "sha256": "967b0dc97eb23f4c464c3e63ab71db9aca1f6ef9d6d1480e1f5beae36daabca1",
+      "scope": {
+        "kind": "show"
+      },
+      "aliases": [
+        "Yu-Gi-Oh! Duel Monsters (2000) {tvdb-76894}"
+      ],
+      "updated": "2026-12-23"
     }
   ]
 }
