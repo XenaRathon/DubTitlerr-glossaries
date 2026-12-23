@@ -48,8 +48,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Short version: open a PR against the sho
 JSON file (or add a new one), name where the correction came from, and keep it to names
 and short terms, never dialogue. Contributions are accepted under CC0 1.0 Universal.
 
-A structural check runs on pushes and pull requests once the owner copies
-[`ci/glossary-check.yml`](ci/glossary-check.yml) to `.github/workflows/glossary-check.yml`:
+A structural check runs on pushes and pull requests
+([`.github/workflows/glossary-check.yml`](.github/workflows/glossary-check.yml)):
 `scripts/check_glossaries.py` validates every glossary's shape, limits and wiki URLs, and
 `scripts/build_index.py --check` verifies that `index.json` matches the glossary files. It
 never queries a wiki — spelling verification is semantic and reviewed by hand, so a flaky

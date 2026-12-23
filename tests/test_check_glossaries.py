@@ -625,7 +625,7 @@ def test_invalid_previous_updated_date_not_preserved(tmp_path, bad_date):
 
 
 def test_ci_workflow_pins_actions_and_hardens_checkout():
-    workflow = (ROOT / "ci" / "glossary-check.yml").read_text(encoding="utf-8")
+    workflow = (ROOT / ".github" / "workflows" / "glossary-check.yml").read_text(encoding="utf-8")
     assert re.search(r"actions/checkout@[0-9a-f]{40}\b", workflow), workflow
     assert re.search(r"actions/setup-python@[0-9a-f]{40}\b", workflow), workflow
     assert "persist-credentials: false" in workflow
