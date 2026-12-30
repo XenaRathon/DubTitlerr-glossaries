@@ -28,6 +28,7 @@ SHAREABLE_KEYS = (
     "show",
     "names",
     "phrases",
+    "exact_only",
     "hard_fixes",
     "wiki",
     "wiki_scope",
@@ -43,6 +44,7 @@ KNOWN_KEYS = {
     "unanchored_repair",
     "names",
     "phrases",
+    "exact_only",
     "hard_fixes",
     "verified",
     "flagged",
@@ -368,6 +370,33 @@ def _check_wiki_scope(value, errors: list[str]) -> None:
             _check_string(item, f"wiki_scope.{key}", errors)
 
 
+def _fold(value: str) -> str:
+    return unicodedata.normalize("NFC", value).casefold()
+
+
+def _check_exact_only(doc: dict, errors: list[str]) -> None:
+    """Marks on names and phrases: each takes its shape's length limit and must also be listed."""
+    marks = doc["exact_only"]
+    if not isinstance(marks, list):
+        errors.append("exact_only: expected a list")
+        return
+    if len(marks) > MAX_ENTRIES:
+        errors.append(f"exact_only: more than {MAX_ENTRIES} entries (got {len(marks)})")
+    listed = {
+        _fold(term)
+        for key in ("names", "phrases")
+        if isinstance(doc.get(key), list)
+        for term in doc[key]
+        if isinstance(term, str)
+    }
+    for index, item in enumerate(marks):
+        label = f"exact_only[{index}]"
+        phrase = isinstance(item, str) and " " in item.strip()
+        limit = TERM_LIMITS["phrases" if phrase else "names"]
+        if _check_string(item, label, errors, limit=limit) and _fold(item) not in listed:
+            errors.append(f"{label}: {item!r} is not in names or phrases")
+
+
 def validate_document(doc) -> list[str]:
     """Return every structural/safety error in one parsed glossary object."""
     if not isinstance(doc, dict):
@@ -424,6 +453,9 @@ def validate_document(doc) -> list[str]:
             limit=TERM_LIMITS["phrases"],
             max_items=MAX_ENTRIES,
         )
+
+    if "exact_only" in doc:
+        _check_exact_only(doc, errors)
 
     if "hard_fixes" in doc:
         fixes = doc["hard_fixes"]
