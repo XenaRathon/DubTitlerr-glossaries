@@ -15,7 +15,6 @@
     "Bonney",
     "Broggy",
     "Brogy",
-    "Checkup",
     "Chobro",
     "Collun",
     "Domi",
@@ -80,7 +79,6 @@
     "Sentomaru",
     "Shiki",
     "Sommers",
-    "Sovereignty",
     "Stussy",
     "Sunny",
     "Svarr",
@@ -93,5 +91,8 @@
     "Ylva",
     "Zeus",
     "Zoro"
+  ],
+  "verified": [
+    "Sunny"
   ]
 }

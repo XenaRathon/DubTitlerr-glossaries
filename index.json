@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-23",
+  "generated": "2026-12-30",
   "entries": [
     {
       "id": "tvdb:473423",
@@ -9,14 +9,14 @@
       "year": 2026,
       "tvdb": 473423,
       "file": "Chainsmoker Cat (2026) {tvdb-473423}.json",
-      "sha256": "f784eb5fb81c8a74ebef4e97ead45803124c5a78bf228892319fafd189b01e5e",
+      "sha256": "f0b5b804f28462d3774f455f9247e3cf63840ea4b77c230daf94956c07e27e1a",
       "scope": {
         "kind": "show"
       },
       "aliases": [
         "Chainsmoker Cat (2026) {tvdb-473423}"
       ],
-      "updated": "2026-12-23"
+      "updated": "2026-12-30"
     },
     {
       "id": "tvdb:76885",
@@ -89,14 +89,14 @@
       "year": 1999,
       "tvdb": 72241,
       "file": "Digimon Digital Monsters (1999) {tvdb-72241}.json",
-      "sha256": "3acfa04075ba5df66269f0b07d671c0227a94de0da8fb9da5c0261c3ae3351b5",
+      "sha256": "66f1fd165ae026349be3c8be46c9d71d5e7fe036ac174d4c4daae30b4094dcac",
       "scope": {
         "kind": "show"
       },
       "aliases": [
         "Digimon Digital Monsters (1999) {tvdb-72241}"
       ],
-      "updated": "2026-12-23"
+      "updated": "2026-12-30"
     },
     {
       "id": "tvdb:355480",
@@ -153,14 +153,14 @@
       "year": 2026,
       "tvdb": 468734,
       "file": "MARRIAGETOXIN (2026) {tvdb-468734}.json",
-      "sha256": "b817251ca4a46a88cd1f37b2ff78d4cbc9da1e04314476f1ff3cae0c9f5c851c",
+      "sha256": "6f639cb385fa2c5f412b5946ba3cf29bda8dd4d3f080b2591c7d1320d33f97b9",
       "scope": {
         "kind": "show"
       },
       "aliases": [
         "MARRIAGETOXIN (2026) {tvdb-468734}"
       ],
-      "updated": "2026-12-23"
+      "updated": "2026-12-30"
     },
     {
       "id": "tvdb:458058",
@@ -217,14 +217,14 @@
       "year": 1999,
       "tvdb": 81797,
       "file": "One Piece (1999) {tvdb-81797}.json",
-      "sha256": "b78dfb263b872532964a1ce803d262770a4ca70de2b5d3385c0155df78fa4401",
+      "sha256": "c3b5debd9d0c014fa025202023432d7bd06fbc91893a829470d8f8ba4a524cc7",
       "scope": {
         "kind": "show"
       },
       "aliases": [
         "One Piece (1999) {tvdb-81797}"
       ],
-      "updated": "2026-12-23"
+      "updated": "2026-12-30"
     },
     {
       "id": "tvdb:423121",
@@ -313,14 +313,14 @@
       "year": 2000,
       "tvdb": 76894,
       "file": "Yu-Gi-Oh! Duel Monsters (2000) {tvdb-76894}.json",
-      "sha256": "967b0dc97eb23f4c464c3e63ab71db9aca1f6ef9d6d1480e1f5beae36daabca1",
+      "sha256": "872113e4dc749593db87b81f15c5c4c05ffd5b8a8f7af5c81903157209dfa4b5",
       "scope": {
         "kind": "show"
       },
       "aliases": [
         "Yu-Gi-Oh! Duel Monsters (2000) {tvdb-76894}"
       ],
-      "updated": "2026-12-23"
+      "updated": "2026-12-30"
     }
   ]
 }
