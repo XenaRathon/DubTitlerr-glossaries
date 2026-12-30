@@ -3,6 +3,38 @@
   "generated": "2026-12-30",
   "entries": [
     {
+      "id": "tvdb:361013",
+      "slug": "beastars-2019",
+      "title": "BEASTARS",
+      "year": 2019,
+      "tvdb": 361013,
+      "file": "BEASTARS (2019) {tvdb-361013}.json",
+      "sha256": "6e3e60aa3ed4d0ebbb8273c9a44ac3c901da5bd76d0d08bba0e89187aa9ae51b",
+      "scope": {
+        "kind": "show"
+      },
+      "aliases": [
+        "BEASTARS (2019) {tvdb-361013}"
+      ],
+      "updated": "2026-12-30"
+    },
+    {
+      "id": "tvdb:397934",
+      "slug": "chainsaw-man-2022",
+      "title": "Chainsaw Man",
+      "year": 2022,
+      "tvdb": 397934,
+      "file": "Chainsaw Man (2022) {tvdb-397934}.json",
+      "sha256": "2f01a8630054aeda75c86aaa496286d2a1038034204be52795b2ee9e1acda440",
+      "scope": {
+        "kind": "show"
+      },
+      "aliases": [
+        "Chainsaw Man (2022) {tvdb-397934}"
+      ],
+      "updated": "2026-12-30"
+    },
+    {
       "id": "tvdb:473423",
       "slug": "chainsmoker-cat-2026",
       "title": "Chainsmoker Cat",
@@ -51,6 +83,22 @@
       "updated": "2026-12-22"
     },
     {
+      "id": "tvdb:432832",
+      "slug": "dan-da-dan-2024",
+      "title": "DAN DA DAN",
+      "year": 2024,
+      "tvdb": 432832,
+      "file": "DAN DA DAN (2024) {tvdb-432832}.json",
+      "sha256": "3c3c79259a9997c1cf48892bab417aff40965e153878e94e1d7738fff4883359",
+      "scope": {
+        "kind": "show"
+      },
+      "aliases": [
+        "DAN DA DAN (2024) {tvdb-432832}"
+      ],
+      "updated": "2026-12-30"
+    },
+    {
       "id": "tvdb:80042",
       "slug": "darker-than-black-2007",
       "title": "Darker Than Black",
@@ -67,6 +115,22 @@
       "updated": "2026-12-22"
     },
     {
+      "id": "tvdb:79481",
+      "slug": "death-note-2006",
+      "title": "Death Note",
+      "year": 2006,
+      "tvdb": 79481,
+      "file": "Death Note (2006) {tvdb-79481}.json",
+      "sha256": "8fc3109387c8b2305134a626e3f0603f759c19516627e41865fddd8a1bc2e8fd",
+      "scope": {
+        "kind": "show"
+      },
+      "aliases": [
+        "Death Note (2006) {tvdb-79481}"
+      ],
+      "updated": "2026-12-30"
+    },
+    {
       "id": "tvdb:423257",
       "slug": "delicious-in-dungeon-2024",
       "title": "Delicious in Dungeon",
@@ -81,6 +145,22 @@
         "Delicious in Dungeon (2024) {tvdb-423257}"
       ],
       "updated": "2026-12-22"
+    },
+    {
+      "id": "tvdb:348545",
+      "slug": "demon-slayer-kimetsu-no-yaiba-2019",
+      "title": "Demon Slayer Kimetsu no Yaiba",
+      "year": 2019,
+      "tvdb": 348545,
+      "file": "Demon Slayer Kimetsu no Yaiba (2019) {tvdb-348545}.json",
+      "sha256": "e2ffa374fbff6acb238060fed0e54822000af774ce57ca26295e225625b2f435",
+      "scope": {
+        "kind": "show"
+      },
+      "aliases": [
+        "Demon Slayer Kimetsu no Yaiba (2019) {tvdb-348545}"
+      ],
+      "updated": "2026-12-30"
     },
     {
       "id": "tvdb:72241",
@@ -159,6 +239,22 @@
       },
       "aliases": [
         "MARRIAGETOXIN (2026) {tvdb-468734}"
+      ],
+      "updated": "2026-12-30"
+    },
+    {
+      "id": "tvdb:421737",
+      "slug": "mashle-magic-and-muscles-2023",
+      "title": "MASHLE MAGIC AND MUSCLES",
+      "year": 2023,
+      "tvdb": 421737,
+      "file": "MASHLE MAGIC AND MUSCLES (2023) {tvdb-421737}.json",
+      "sha256": "4fb4e7ea482c41a1d25ab5327973fa9d90f1ae68c61a7077a30c7434603a1b91",
+      "scope": {
+        "kind": "show"
+      },
+      "aliases": [
+        "MASHLE MAGIC AND MUSCLES (2023) {tvdb-421737}"
       ],
       "updated": "2026-12-30"
     },
@@ -259,6 +355,22 @@
       "updated": "2026-12-22"
     },
     {
+      "id": "tvdb:389597",
+      "slug": "solo-leveling-2024",
+      "title": "Solo Leveling",
+      "year": 2024,
+      "tvdb": 389597,
+      "file": "Solo Leveling (2024) {tvdb-389597}.json",
+      "sha256": "92a2576ff845a683ce99bfda68667530e5b3cf8514a8e34a61fa79cd16ccfe75",
+      "scope": {
+        "kind": "show"
+      },
+      "aliases": [
+        "Solo Leveling (2024) {tvdb-389597}"
+      ],
+      "updated": "2026-12-30"
+    },
+    {
       "id": "tvdb:405920",
       "slug": "spy-x-family-2022",
       "title": "SPY x FAMILY",
@@ -273,6 +385,38 @@
         "SPY x FAMILY (2022) {tvdb-405920}"
       ],
       "updated": "2026-12-22"
+    },
+    {
+      "id": "tvdb:352408",
+      "slug": "that-time-i-got-reincarnated-as-a-slime-2018",
+      "title": "That Time I Got Reincarnated as a Slime",
+      "year": 2018,
+      "tvdb": 352408,
+      "file": "That Time I Got Reincarnated as a Slime (2018) {tvdb-352408}.json",
+      "sha256": "1690cec5b0a51196f6cf1f0c7acb0f588b40cad844dbabba23eefc76a4d025b0",
+      "scope": {
+        "kind": "show"
+      },
+      "aliases": [
+        "That Time I Got Reincarnated as a Slime (2018) {tvdb-352408}"
+      ],
+      "updated": "2026-12-30"
+    },
+    {
+      "id": "tvdb:375271",
+      "slug": "to-your-eternity-2021",
+      "title": "To Your Eternity",
+      "year": 2021,
+      "tvdb": 375271,
+      "file": "To Your Eternity (2021) {tvdb-375271}.json",
+      "sha256": "cae38a6dcde66996b6ffad5f5cc2405f36833c7ac737a0dc45d2b23a3628fb35",
+      "scope": {
+        "kind": "show"
+      },
+      "aliases": [
+        "To Your Eternity (2021) {tvdb-375271}"
+      ],
+      "updated": "2026-12-30"
     },
     {
       "id": "tvdb:77680",
