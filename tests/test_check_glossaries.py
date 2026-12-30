@@ -63,9 +63,8 @@ def write_doc(
     return path
 
 
-def test_current_15_files_pass_and_count_is_15():
-    files = check.glossary_files(ROOT)
-    assert len(files) == 15
+def test_current_files_pass():
+    assert check.glossary_files(ROOT)
     assert check.check_repository(ROOT) == []
 
 
@@ -108,6 +107,8 @@ def test_top_level_non_object_rejected(tmp_path):
         ("unanchored_repair", "yes"),
         ("names", "Alice"),
         ("phrases", {}),
+        ("exact_only", "Alice"),
+        ("exact_only", None),
         ("hard_fixes", []),
         ("verified", "Alice"),
         ("flagged", []),
@@ -150,6 +151,57 @@ def test_wrong_nested_types_rejected(tmp_path, doc, needle):
     path = write_doc(tmp_path, doc)
     errors = check.check_file(path)
     assert any(needle in e for e in errors), errors
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"exact_only": []},
+        {"exact_only": ["Alice"]},
+        {"exact_only": ["Grand Line"]},
+        {"exact_only": ["aLICE"]},
+        {"names": ["Pok\u00e9mon"], "exact_only": ["Poke\u0301mon"]},
+        {"phrases": ["a " + "b" * 110], "exact_only": ["a " + "b" * 110]},
+    ],
+    ids=["empty", "name", "phrase", "case", "nfd", "long-phrase"],
+)
+def test_exact_only_accepted(tmp_path, overrides):
+    path = write_doc(tmp_path, valid_doc(**overrides))
+    assert check.check_file(path) == []
+
+
+@pytest.mark.parametrize(
+    "overrides,needle",
+    [
+        ({"exact_only": ["Bob"]}, "exact_only[0]: 'Bob' is not in names or phrases"),
+        ({"exact_only": ["Alice", 2]}, "exact_only[1]: expected a string"),
+        ({"exact_only": [{}]}, "exact_only[0]: expected a string"),
+        ({"exact_only": [""]}, "exact_only[0]: must not be empty"),
+        ({"exact_only": ["Alice\x00"]}, "exact_only[0]: contains control"),
+        ({"names": ["a" * 81], "exact_only": ["a" * 81]}, "exact_only[0]: must be at most 80"),
+        ({"exact_only": ["Alice"] * 2001}, "exact_only: more than 2000"),
+        ({"names": "Alice", "phrases": None, "exact_only": ["Alice"]}, "exact_only[0]: 'Alice' is not in"),
+        ({"names": [["x"], 1], "phrases": [{}], "exact_only": ["Alice"]}, "exact_only[0]: 'Alice' is not in"),
+    ],
+)
+def test_bad_exact_only_rejected(tmp_path, overrides, needle):
+    path = write_doc(tmp_path, valid_doc(**overrides))
+    errors = check.check_file(path)
+    assert any(needle in e for e in errors), errors
+
+
+def test_exact_only_without_names_or_phrases_rejected(tmp_path):
+    path = write_doc(tmp_path, {"show": "X", "exact_only": ["Alice"]})
+    errors = check.check_file(path)
+    assert any("not in names or phrases" in e for e in errors), errors
+
+
+def test_exact_only_counts_toward_shareable_size(tmp_path):
+    names = [f"N{i:04d}" + "a" * 65 for i in range(600)]  # ~44 KiB once, ~88 KiB twice
+    assert check.check_file(write_doc(tmp_path, valid_doc(names=names))) == []
+    path = write_doc(tmp_path, valid_doc(names=names, exact_only=names))
+    errors = check.check_file(path)
+    assert any("64 KiB" in e for e in errors), errors
 
 
 def test_unknown_key_rejected(tmp_path):
@@ -438,14 +490,15 @@ def test_build_index_check_fails_when_a_file_changes_without_rebuild(tmp_path):
     assert rc.returncode == 0, rc.stderr
 
 
-def test_committed_index_covers_all_15_files():
+def test_committed_index_covers_every_file():
     index_path = ROOT / "index.json"
     assert index_path.exists()
     doc = json.loads(index_path.read_text(encoding="utf-8"))
     assert doc["schema"] == 1
     entries = doc["entries"]
     files = check.glossary_files(ROOT)
-    assert len(entries) == len(files) == 15
+    assert files
+    assert len(entries) == len(files)
     by_file = {e["file"]: e for e in entries}
     assert set(by_file) == {p.name for p in files}
     assert by_file["One Pace.json"]["id"] == "repo:one-pace"
