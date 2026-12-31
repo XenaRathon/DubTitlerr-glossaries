@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-30",
+  "generated": "2026-12-31",
   "entries": [
     {
       "id": "tvdb:361013",
@@ -169,14 +169,14 @@
       "year": 1999,
       "tvdb": 72241,
       "file": "Digimon Digital Monsters (1999) {tvdb-72241}.json",
-      "sha256": "66f1fd165ae026349be3c8be46c9d71d5e7fe036ac174d4c4daae30b4094dcac",
+      "sha256": "a5c4bec63e925c339f8b7989f924028f9e95c9d3f2acdd2f85f478b314369b6e",
       "scope": {
         "kind": "show"
       },
       "aliases": [
         "Digimon Digital Monsters (1999) {tvdb-72241}"
       ],
-      "updated": "2026-12-30"
+      "updated": "2026-12-31"
     },
     {
       "id": "tvdb:355480",
@@ -313,14 +313,14 @@
       "year": 1999,
       "tvdb": 81797,
       "file": "One Piece (1999) {tvdb-81797}.json",
-      "sha256": "c3b5debd9d0c014fa025202023432d7bd06fbc91893a829470d8f8ba4a524cc7",
+      "sha256": "2d96450e9124d50cf46658fa83a9fa65211be64983b7d35f432813be2bd0eec4",
       "scope": {
         "kind": "show"
       },
       "aliases": [
         "One Piece (1999) {tvdb-81797}"
       ],
-      "updated": "2026-12-30"
+      "updated": "2026-12-31"
     },
     {
       "id": "tvdb:423121",
