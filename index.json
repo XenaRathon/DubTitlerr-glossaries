@@ -169,14 +169,14 @@
       "year": 1999,
       "tvdb": 72241,
       "file": "Digimon Digital Monsters (1999) {tvdb-72241}.json",
-      "sha256": "a5c4bec63e925c339f8b7989f924028f9e95c9d3f2acdd2f85f478b314369b6e",
+      "sha256": "66f1fd165ae026349be3c8be46c9d71d5e7fe036ac174d4c4daae30b4094dcac",
       "scope": {
         "kind": "show"
       },
       "aliases": [
         "Digimon Digital Monsters (1999) {tvdb-72241}"
       ],
-      "updated": "2026-12-31"
+      "updated": "2026-12-30"
     },
     {
       "id": "tvdb:355480",
